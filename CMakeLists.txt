@@ -6,6 +6,7 @@
 
 cmake_minimum_required(VERSION 3.25...3.31)
 
+set(DESKTOP_APP_DISABLE_AUTOUPDATE ON CACHE BOOL "Direct deployment only" FORCE)
 set_property(GLOBAL PROPERTY USE_FOLDERS ON)
 
 include(cmake/validate_special_target.cmake)

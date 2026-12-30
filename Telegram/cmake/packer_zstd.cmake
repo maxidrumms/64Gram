@@ -1,5 +1,6 @@
 add_executable(Packer_zstd)
 init_target(Packer_zstd)
+target_compile_definitions(Packer_zstd PRIVATE PACKER_DISABLE_PRIVATE)
 add_dependencies(Telegram Packer_zstd)
 
 target_include_directories(Packer_zstd PRIVATE ${src_loc})

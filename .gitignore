@@ -75,3 +75,24 @@ settings.local.json
 
 # Generated changelog page (built by CI, deployed to GitHub Pages)
 /docs/changelog/
+
+# Never commit local profiles or release material
+tdata/
+tupdates/
+*.key
+*.pfx
+*.priv
+Windows.zip
+tupdate[0-9]*
+
+# Local-only tooling, builds and credentials
+*.pem
+*.enc
+.env
+.env.*
+*.session
+*.local.*
+/.github/workflows/
+/channel/Protect-Build.ps1
+/channel/Sign-Update.ps1
+/channel/check

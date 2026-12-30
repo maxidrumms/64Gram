@@ -23,21 +23,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 namespace Core::Updates::Zstd {
 namespace {
 
-constexpr auto kPublicKey = "\
------BEGIN RSA PUBLIC KEY-----\n\
-MIGJAoGBAMJbQOSFyDYYBW+f+e/W945H49UZjzoz5fq7BuSEoaUAaYOMeFSKLI/I\n\
-Ya7aWiYB906oclTU8K6K+T14DJiMsYMMiY6EDic2w2F7n/8QOw4k+c0Z3ctdYjVg\n\
-dXvERtOgA3AI4fSUzQJ2O85XlugVhIi3w+lN6ShafBgN9gWp4MNxAgMBAAE=\n\
------END RSA PUBLIC KEY-----\
-";
-
-constexpr auto kPublicBetaKey = "\
------BEGIN RSA PUBLIC KEY-----\n\
-MIGJAoGBAJy9ruj3bPO0BgOtGQrDJp5/Jr1y42MMsRksXBVnVESQuXdbrDN9rGV7\n\
-H4RoYrDM/hlMKFlJNj3ISjPQmK1RskfWOtW+eyS3Av/6NoGV1ejtP4njHdm1IuuT\n\
-maSD7hlVmttJGd/nzai+XFUxCLmESjfHoWrjNqkeleKShEgftrc3AgMBAAE=\n\
------END RSA PUBLIC KEY-----\
-";
+constexpr auto kPublicKey = ""; // No remote trust anchor for local deployments.
+constexpr auto kPublicBetaKey = kPublicKey;
 
 #ifndef TDESKTOP_DISABLE_AUTOUPDATE
 
@@ -55,7 +42,7 @@ bool VerifySignature(
 	return rsa
 		&& RSA_size(rsa.get()) == kSignatureSize
 		&& RSA_verify(
-			NID_sha1,
+			NID_sha256,
 			reinterpret_cast<const uchar*>(hash.constData()),
 			unsigned(hash.size()),
 			reinterpret_cast<const uchar*>(bytes.constData()),
@@ -105,7 +92,7 @@ std::optional<VerifiedUpdate> VerifyUpdate(
 	}
 	const auto hash = QCryptographicHash::hash(
 		QByteArrayView(bytes).sliced(kSignatureSize + kHashSize),
-		QCryptographicHash::Sha1);
+		QCryptographicHash::Sha256);
 	if (hash != bytes.mid(kSignatureSize, kHashSize)
 		|| (!VerifySignature(bytes, hash, publicKey)
 			&& !VerifySignature(bytes, hash, publicBetaKey))) {
@@ -135,7 +122,7 @@ std::optional<VerifiedUpdate> VerifyUpdate(
 	auto count = quint32(0);
 	stream >> result.version >> count;
 	if (stream.status() != QDataStream::Ok || !count
-		|| result.version <= runningVersion || result.version <= 1016
+		|| result.version <= runningVersion || result.version <= 1002018
 		|| result.version > 999999999) {
 		return fail("Invalid or outdated zstd update version.");
 	}

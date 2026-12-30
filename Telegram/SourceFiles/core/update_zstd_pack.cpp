@@ -44,7 +44,7 @@ QByteArray PackUpdate(
 			bio.get(), nullptr, nullptr, nullptr) : nullptr,
 		RSA_free);
 	if (!rsa || RSA_size(rsa.get()) != kSignatureSize) {
-		return fail("A v1 RSA-1024 update private key is required.");
+		return fail("A fork RSA-3072 update private key is required.");
 	}
 	const auto context = std::unique_ptr<ZSTD_CCtx, decltype(&ZSTD_freeCCtx)>(
 		ZSTD_createCCtx(),
@@ -81,11 +81,11 @@ QByteArray PackUpdate(
 	auto body = QByteArray(4, Qt::Uninitialized);
 	qToLittleEndian(quint32(files.size()), body.data());
 	body += payload;
-	const auto hash = QCryptographicHash::hash(body, QCryptographicHash::Sha1);
+	const auto hash = QCryptographicHash::hash(body, QCryptographicHash::Sha256);
 	auto signature = QByteArray(kSignatureSize, Qt::Uninitialized);
 	auto signatureSize = unsigned(0);
 	if (RSA_sign(
-			NID_sha1,
+			NID_sha256,
 			reinterpret_cast<const uchar*>(hash.constData()),
 			unsigned(hash.size()),
 			reinterpret_cast<uchar*>(signature.data()),

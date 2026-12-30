@@ -14,8 +14,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 
 namespace Core::Updates::Zstd {
 
-inline constexpr auto kSignatureSize = 128;
-inline constexpr auto kHashSize = 20;
+inline constexpr auto kSignatureSize = 384;
+inline constexpr auto kHashSize = 32;
 inline constexpr auto kHeaderSize = kSignatureSize + kHashSize + 4;
 inline constexpr auto kMaxPackageSize = 256 * 1024 * 1024;
 inline constexpr auto kMaxUncompressedSize = 1024 * 1024 * 1024;
